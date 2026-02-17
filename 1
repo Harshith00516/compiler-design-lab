@@ -1,0 +1,62 @@
+import re
+
+# Define token types
+KEYWORDS = {'if', 'else', 'while', 'for', 'return', 'int', 'float', 'char', 'void', 'break', 'continue'}
+OPERATORS = {'+', '-', '*', '/', '=', '==', '!=', '<', '>', '<=', '>=', '&&', '||', '++', '--'}
+DELIMITERS = {'(', ')', '{', '}', '[', ']', ';', ',', '.'}
+
+# Token patterns using regular expressions
+token_patterns = [
+    ('STRING', r'"[^"]*"'),
+    ('NUMBER', r'\b\d+(\.\d+)?\b'),
+    ('IDENTIFIER', r'\b[a-zA-Z_][a-zA-Z0-9_]*\b'),
+    ('OPERATOR', r'==|!=|<=|>=|\+\+|--|&&|\|\||[+\-*/=<>]'),
+    ('DELIMITER', r'[()\[\]{};,\.]'),
+    ('SKIP', r'[ \t\n]+'),
+    ('MISMATCH', r'.')
+]
+
+def lexical_analyzer(code):
+    tokens = []
+    regex = '|'.join(f'(?P<{name}>{pattern})' for name, pattern in token_patterns)
+    
+    for match in re.finditer(regex, code):
+        kind = match.lastgroup
+        value = match.group()
+        
+        if kind == 'NUMBER':
+            tokens.append(('NUMBER', value))
+        elif kind == 'STRING':
+            tokens.append(('STRING', value))
+        elif kind == 'IDENTIFIER':
+            if value in KEYWORDS:
+                tokens.append(('KEYWORD', value))
+            else:
+                tokens.append(('IDENTIFIER', value))
+        elif kind == 'OPERATOR':
+            tokens.append(('OPERATOR', value))
+        elif kind == 'DELIMITER':
+            tokens.append(('DELIMITER', value))
+        elif kind == 'SKIP':
+            continue
+        elif kind == 'MISMATCH':
+            tokens.append(('UNKNOWN', value))
+    
+    return tokens
+
+
+# Example usage
+if __name__ == "__main__":
+    code = '''
+    int main() {
+        float x = 10.5;
+        if (x > 5) {
+            x++;
+        }
+        return x;
+    }
+    '''
+    
+    tokens = lexical_analyzer(code)
+    for token in tokens:
+        print(token)
